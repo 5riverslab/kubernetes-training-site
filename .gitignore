@@ -1,0 +1,30 @@
+# MkDocs build output
+site/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Node (if you ever add mkdocs plugins with node deps)
+node_modules/
+
+# Local env overrides
+.env
+.env.local
+
+# Compose overrides you don't want committed
+docker-compose.override.yml
+
+# Backups / temp
+*.bak
+*.bak-*

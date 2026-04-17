@@ -1,0 +1,30 @@
+# CKA Mock A — broken pod
+# Multiple bugs injected. Apply, diagnose, fix in place.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: api-config, namespace: exam }
+data:
+  PORT: "8080"
+  LOG_LEVEL: "debug"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-api
+  namespace: exam
+  labels: { app: broken-api }
+spec:
+  containers:
+  - name: api
+    image: hashicorp/http-echo:1.0
+    args: ["-text=hello", "-listen=:8080"]
+    ports:
+    - containerPort: 8080
+    envFrom:
+    - configMapRef: { name: api-config-typo }    # BUG: wrong name
+    readinessProbe:
+      httpGet: { path: /, port: 9090 }           # BUG: wrong port
+      periodSeconds: 5
+    resources:
+      requests: { cpu: "50m", memory: "32Mi" }

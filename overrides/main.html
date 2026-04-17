@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{# Widen the content area on the homepage + print page so the hero/print layout can breathe #}
+{% block styles %}
+  {{ super() }}
+  {% if page and (page.is_homepage or page.url == 'print/') %}
+  <style>
+    .md-main__inner { max-width: 72rem; }
+    .md-content { max-width: 72rem; }
+  </style>
+  {% endif %}
+{% endblock %}
+
+{% block announce %}
+  {# Placeholder for a future announcement banner — leave empty for now #}
+{% endblock %}

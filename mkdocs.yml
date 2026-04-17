@@ -1,0 +1,171 @@
+site_name: 5 Rivers Lab — Kubernetes Training
+site_url: https://k8.5riverslab.io/
+site_description: Hands-on 8-week Kubernetes CKA-prep curriculum, run on K3s on Unraid.
+site_author: 5 Rivers Lab
+copyright: Copyright &copy; 2026 5 Rivers Lab
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  icon:
+    repo: fontawesome/brands/git-alt
+    admonition:
+      note: octicons/tag-16
+      abstract: octicons/checklist-16
+      info: octicons/info-16
+      tip: octicons/squirrel-16
+      success: octicons/check-16
+      question: octicons/question-16
+      warning: octicons/alert-16
+      failure: octicons/x-circle-16
+      danger: octicons/zap-16
+      bug: octicons/bug-16
+      example: octicons/beaker-16
+      quote: octicons/quote-16
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    - header.autohide
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+  font:
+    text: Inter
+    code: JetBrains Mono
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/progress.js
+
+plugins:
+  - search:
+      separator: '[\s\-\.\_]+'
+  - tags
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      title: On this page
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.magiclink
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Overview: getting-started.md
+      - Week 0 · Set up K3s on Unraid: setup/unraid-k3s.md
+  - Curriculum:
+      - Week 1 · Foundations:
+          - Lab: week-01/lab.md
+          - Exercises: week-01/exercises.md
+          - Solutions: week-01/solutions.md
+      - Week 2 · Workloads:
+          - Lab: week-02/lab.md
+          - Exercises: week-02/exercises.md
+          - Solutions: week-02/solutions.md
+      - Week 3 · Configuration:
+          - Lab: week-03/lab.md
+          - Exercises: week-03/exercises.md
+          - Solutions: week-03/solutions.md
+      - Week 4 · Services & Networking:
+          - Lab: week-04/lab.md
+          - Exercises: week-04/exercises.md
+          - Solutions: week-04/solutions.md
+      - Week 5 · Storage:
+          - Lab: week-05/lab.md
+          - Exercises: week-05/exercises.md
+          - Solutions: week-05/solutions.md
+      - Week 6 · Security & Scheduling:
+          - Lab: week-06/lab.md
+          - Exercises: week-06/exercises.md
+          - Solutions: week-06/solutions.md
+      - Week 7 · Troubleshooting:
+          - Lab: week-07/lab.md
+          - Exercises: week-07/exercises.md
+          - Solutions: week-07/solutions.md
+      - Week 8 · CKA Exam Prep:
+          - Lab: week-08/lab.md
+          - Mock Exam: week-08/exercises.md
+          - Solutions: week-08/solutions.md
+  - Reference:
+      - kubectl Cheat Sheet: reference/kubectl-cheatsheet.md
+      - YAML Templates: reference/yaml-templates.md
+      - CKA Tips & Gotchas: reference/cka-tips.md
+      - Print View: print/index.md
+  - Dashboard: dashboard.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/
+  generator: false

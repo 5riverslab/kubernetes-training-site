@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-probe
+  namespace: week2
+spec:
+  selector:
+    matchLabels:
+      app: node-probe
+  template:
+    metadata:
+      labels:
+        app: node-probe
+    spec:
+      containers:
+      - name: probe
+        image: busybox:1.36
+        command:
+          - sh
+          - -c
+          - "while true; do echo hi from $(hostname); sleep 30; done"
+        resources:
+          requests: { cpu: "10m", memory: "16Mi" }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pi-calculator
+  namespace: week2
+spec:
+  completions: 3
+  parallelism: 2
+  backoffLimit: 4
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: pi
+        image: perl:5.38
+        command: ["perl", "-Mbignum=bpi", "-wle", "print bpi(2000)"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hello-minute
+  namespace: week2
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: hi
+            image: busybox:1.36
+            command: ["sh","-c","date; echo hello from $(hostname)"]

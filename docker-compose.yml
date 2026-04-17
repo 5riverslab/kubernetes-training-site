@@ -1,0 +1,25 @@
+# 5 Rivers Lab — Kubernetes Training site (local development)
+#
+# Local dev — builds the image from source and exposes it on http://localhost:8088
+#   docker compose up -d --build
+#   open http://localhost:8088
+#
+# Production is deployed via GitHub Actions + GHCR + the 5RL Traefik stack.
+# See deploy/5rl-stack.compose.yml for the production compose that lives in
+# /mnt/user/appdata/5riverslabs/ on the Unraid host.
+
+services:
+  k8-training-site:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: k8-5riverslab-site:dev
+    container_name: k8-training-site-dev
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

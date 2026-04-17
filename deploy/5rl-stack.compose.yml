@@ -1,0 +1,48 @@
+# 5 Rivers Lab — Kubernetes Training site (production, 5RL stack)
+#
+# Deploy location on Unraid:
+#   /mnt/user/appdata/5riverslabs/docker-compose.k8-training.yml
+#
+# This compose file is part of the 5RL stack (Traefik + VoidAuth SSO + Cloudflare
+# Tunnel). It pulls the pre-built image published by GitHub Actions at
+#   ghcr.io/5riverslab/kubernetes-training-site:latest
+# It does NOT build locally — all builds happen in CI.
+#
+# Deploy / refresh:
+#   cd /mnt/user/appdata/5riverslabs
+#   docker compose -f docker-compose.infra.yml -f docker-compose.k8-training.yml pull k8-training-site
+#   docker compose -f docker-compose.infra.yml -f docker-compose.k8-training.yml up -d k8-training-site
+#
+# Public URL: https://k8.5riverslab.io (behind VoidAuth SSO)
+
+services:
+  k8-training-site:
+    image: ghcr.io/5riverslab/kubernetes-training-site:latest
+    container_name: 5rl-k8-training-site
+    restart: unless-stopped
+    pull_policy: always
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - web
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.k8-training.rule=Host(`k8.5riverslab.io`)"
+      - "traefik.http.routers.k8-training.entrypoints=web"
+      - "traefik.http.routers.k8-training.middlewares=voidauth-forwardauth@docker"
+      - "traefik.http.services.k8-training.loadbalancer.server.port=80"
+      - "traefik.docker.network=web"
+      # Helpful for Unraid's Docker tab
+      - "net.unraid.docker.icon=https://k8.5riverslab.io/assets/favicon.svg"
+      - "net.unraid.docker.webui=https://k8.5riverslab.io/"
+      - "net.unraid.docker.managed=dockerman"
+
+networks:
+  web:
+    external: true
+  internal:
+    external: true

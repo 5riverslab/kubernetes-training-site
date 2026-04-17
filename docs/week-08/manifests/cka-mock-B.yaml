@@ -1,0 +1,27 @@
+# CKA Mock B — Service with no endpoints
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web, namespace: exam }
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web, tier: frontend }
+    spec:
+      containers:
+      - name: n
+        image: nginx:1.27-alpine
+        ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web-svc, namespace: exam }
+spec:
+  selector:
+    application: web     # BUG: wrong key — pods have "app", not "application"
+  ports:
+  - port: 80
+    targetPort: 8080     # BUG: wrong targetPort — nginx listens on 80

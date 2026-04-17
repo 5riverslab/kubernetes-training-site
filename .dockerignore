@@ -1,0 +1,11 @@
+# Never ship pre-built output or local junk into the image.
+site/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.git/
+.github/
+.idea/
+.vscode/
+node_modules/

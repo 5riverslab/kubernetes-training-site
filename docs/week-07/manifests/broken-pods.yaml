@@ -1,0 +1,62 @@
+# A zoo of intentionally-broken resources for triage practice.
+# Apply one at a time and fix in place without recreating.
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: bad-image, namespace: week7 }
+spec:
+  containers:
+  - { name: c, image: nginxx:does-not-exist }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: crash-loop, namespace: week7 }
+spec:
+  containers:
+  - name: c
+    image: busybox:1.36
+    command: ["sh","-c","echo starting; exit 42"]
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: starves, namespace: week7 }
+spec:
+  containers:
+  - name: c
+    image: nginx:1.27-alpine
+    resources:
+      requests: { cpu: "50", memory: "100Gi" }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: oom, namespace: week7 }
+spec:
+  containers:
+  - name: c
+    image: polinux/stress
+    command: ["stress","--vm","1","--vm-bytes","150M","--vm-hang","1"]
+    resources:
+      limits: { memory: "64Mi" }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bad-probe, namespace: week7 }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: bad-probe } }
+  template:
+    metadata: { labels: { app: bad-probe } }
+    spec:
+      containers:
+      - name: c
+        image: nginx:1.27-alpine
+        ports: [{ containerPort: 80 }]
+        readinessProbe:
+          httpGet: { path: /, port: 9999 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: bad-selector, namespace: week7 }
+spec:
+  selector: { app: does-not-match-anything }
+  ports: [{ port: 80 }]

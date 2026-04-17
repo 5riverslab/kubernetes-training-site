@@ -1,0 +1,86 @@
+# K3s 3-node lab cluster for Unraid
+# Place in: /mnt/user/appdata/k8s-lab/docker-compose.yml
+# Start with: ./setup.sh (wraps `docker compose up -d` and fetches kubeconfig)
+
+services:
+
+  k3s-server:
+    image: rancher/k3s:v1.29.4-k3s1
+    container_name: k3s-server
+    hostname: k3s-server
+    privileged: true
+    restart: unless-stopped
+    command:
+      - server
+      - --disable=traefik                 # we'll install ingress ourselves in Week 4
+      - --tls-san=${UNRAID_HOST_IP:-127.0.0.1}
+      - --node-name=k3s-server
+      - --write-kubeconfig-mode=644
+    environment:
+      - K3S_TOKEN=${K3S_TOKEN}
+      - K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml
+      - K3S_KUBECONFIG_MODE=644
+    volumes:
+      - k3s-server-data:/var/lib/rancher/k3s
+      - ./kubeconfig:/output               # kubeconfig.yaml lands here
+    ports:
+      - "6443:6443"    # Kubernetes API
+      - "80:80"        # For Ingress later
+      - "443:443"
+    networks:
+      - k3s-net
+    healthcheck:
+      test: ["CMD-SHELL", "kubectl get nodes | grep -q ' Ready'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  k3s-agent1:
+    image: rancher/k3s:v1.29.4-k3s1
+    container_name: k3s-agent1
+    hostname: k3s-agent1
+    privileged: true
+    restart: unless-stopped
+    command:
+      - agent
+      - --node-name=k3s-agent1
+    environment:
+      - K3S_TOKEN=${K3S_TOKEN}
+      - K3S_URL=https://k3s-server:6443
+    volumes:
+      - k3s-agent1-data:/var/lib/rancher/k3s
+    networks:
+      - k3s-net
+    depends_on:
+      k3s-server:
+        condition: service_healthy
+
+  k3s-agent2:
+    image: rancher/k3s:v1.29.4-k3s1
+    container_name: k3s-agent2
+    hostname: k3s-agent2
+    privileged: true
+    restart: unless-stopped
+    command:
+      - agent
+      - --node-name=k3s-agent2
+    environment:
+      - K3S_TOKEN=${K3S_TOKEN}
+      - K3S_URL=https://k3s-server:6443
+    volumes:
+      - k3s-agent2-data:/var/lib/rancher/k3s
+    networks:
+      - k3s-net
+    depends_on:
+      k3s-server:
+        condition: service_healthy
+
+volumes:
+  k3s-server-data:
+  k3s-agent1-data:
+  k3s-agent2-data:
+
+networks:
+  k3s-net:
+    driver: bridge
